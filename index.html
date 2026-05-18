@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creator Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F6F3;--surface:#fff;--s2:#F2F1EE;--s3:#ECEAE5;
+  --border:#E5E3DE;--text:#1A1A18;--t2:#6B6B67;--t3:#9E9E99;
+  --accent:#2A2A28;
+  --brand:#C26C3A;          /* burnt orange — creator accent */
+  --brand-soft:#F5E2D3;
+  --brand-mid:#E8C2A0;
+  --c1:#7B8EC8;--c2:#6BBD7A;--c3:#C87B5A;--c4:#9B7BC8;--c5:#4AADA8;
+  --r:12px;--rs:8px;--rx:6px;
+  --sh:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.04);
+  --shm:0 2px 8px rgba(0,0,0,.08),0 8px 32px rgba(0,0,0,.06);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5}
+
+/* ── ONBOARDING OVERLAY ── */
+.onb{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:24px}
+.onb-card{max-width:560px;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shm);padding:40px}
+.onb-eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--brand);font-weight:500;margin-bottom:10px}
+.onb-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:400;line-height:1.15;letter-spacing:-.01em;margin-bottom:8px}
+.onb-sub{font-size:14px;color:var(--t2);line-height:1.55;margin-bottom:24px}
+.onb-step{display:none}
+.onb-step.active{display:block;animation:fu .26s ease}
+@keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.plat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:22px}
+.plat-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rs);padding:14px;cursor:pointer;transition:all .18s;display:flex;gap:12px;align-items:flex-start}
+.plat-card:hover{border-color:var(--brand-mid);background:var(--brand-soft)}
+.plat-card.sel{border-color:var(--brand);background:var(--brand-soft)}
+.plat-emoji{font-size:22px;flex-shrink:0;line-height:1}
+.plat-name{font-size:14px;font-weight:500;margin-bottom:2px}
+.plat-desc{font-size:11px;color:var(--t2);line-height:1.4}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+.field-label{font-size:12px;font-weight:500;color:var(--text)}
+.field-input{border:1px solid var(--border);border-radius:var(--rs);padding:9px 12px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--surface);outline:none;transition:border-color .15s}
+.field-input:focus{border-color:var(--brand)}
+.onb-actions{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.onb-back{font-size:13px;color:var(--t2);cursor:pointer;border:none;background:none;font-family:'DM Sans',sans-serif}
+.onb-back:hover{color:var(--text)}
+.onb-quote{font-family:'Playfair Display',serif;font-size:15px;font-style:italic;color:var(--t2);line-height:1.6;border-left:3px solid var(--brand);padding:6px 0 6px 14px;margin-top:18px}
+
+/* ── APP SHELL ── */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:232px;min-width:232px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+.sb-head{padding:20px 18px 14px;border-bottom:1px solid var(--border)}
+.logo{font-family:'Playfair Display',serif;font-size:15px;font-weight:500;letter-spacing:.03em;display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.logo-dot{width:6px;height:6px;border-radius:50%;background:var(--brand)}
+.user-badge{margin-top:6px}
+.user-name{font-size:13px;font-weight:500;color:var(--text);line-height:1.3}
+.user-platform{font-size:11px;color:var(--t2);margin-top:2px;display:flex;align-items:center;gap:6px}
+.user-platform .switch-link{margin-left:auto;font-size:10px;color:var(--brand);cursor:pointer;text-decoration:underline}
+.sb-section{padding:12px 10px 4px}
+.sb-label{font-size:10px;font-weight:500;color:var(--t3);letter-spacing:.08em;text-transform:uppercase;padding:0 8px;margin-bottom:3px}
+.ni{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:var(--rs);cursor:pointer;color:var(--t2);font-size:13px;transition:all .15s;border:none;background:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif}
+.ni:hover{background:var(--s2);color:var(--text)}
+.ni.active{background:var(--accent);color:#fff}
+.ni-emoji{font-size:14px;line-height:1;flex-shrink:0}
+.ni .pct{margin-left:auto;font-size:10px;color:var(--t3);font-weight:500}
+.ni.active .pct{color:rgba(255,255,255,.55)}
+
+/* ── MAIN ── */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.crumb{font-size:13px;color:var(--t2);display:flex;align-items:center;gap:5px}
+.crumb b{color:var(--text);font-weight:500}
+.tb-r{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:var(--rs);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .15s;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.btn-p{background:var(--accent);color:#fff}.btn-p:hover{background:#333}
+.btn-g{background:none;color:var(--t2);border:1px solid var(--border)}.btn-g:hover{background:var(--s2);color:var(--text)}
+.btn-b{background:var(--brand);color:#fff}.btn-b:hover{background:#a85a2e}
+.btn-sm{padding:5px 11px;font-size:12px}
+.content{padding:26px 30px;flex:1;max-width:1100px;width:100%}
+
+/* ── VIEWS ── */
+.view{display:none}.view.active{display:block;animation:fu .22s ease}
+.pg-title{font-family:'Playfair Display',serif;font-size:24px;font-weight:400;letter-spacing:-.01em;margin-bottom:4px}
+.pg-sub{font-size:13px;color:var(--t2);line-height:1.55;margin-bottom:22px;max-width:640px}
+.pg-sub strong{color:var(--text);font-weight:500}
+.eyebrow{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);font-weight:500;margin-bottom:6px}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;box-shadow:var(--sh);margin-bottom:14px}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ct{font-size:14px;font-weight:500}
+.cl{font-size:12px;color:var(--brand);cursor:pointer;font-weight:500}
+.cl:hover{text-decoration:underline}
+.callout{background:var(--brand-soft);border-left:3px solid var(--brand);border-radius:var(--rs);padding:12px 14px;font-size:13px;line-height:1.6;margin-bottom:14px}
+.callout strong{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#7A4319;margin-bottom:4px}
+
+/* ── WORKSHEET ── */
+.worksheet{display:flex;flex-direction:column;gap:14px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fl{font-size:12px;font-weight:500;color:var(--text)}
+.fh{font-size:11px;color:var(--t3);margin-top:-2px;line-height:1.4}
+.field-input{width:100%;border:1px solid var(--border);border-radius:var(--rs);padding:8px 12px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--surface);outline:none;transition:border-color .15s}
+.field-input:focus{border-color:var(--brand)}
+.field-input::placeholder{color:var(--t3)}
+textarea.field-input{resize:vertical;min-height:78px;line-height:1.5}
+.fopts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{padding:5px 12px;border-radius:99px;font-size:12px;border:1px solid var(--border);background:var(--surface);color:var(--t2);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.opt:hover{border-color:var(--brand);color:var(--text)}
+.opt.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+.save-r{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:12px}
+.save-note{font-size:11px;color:var(--t3)}
+
+/* ── CONTENT STUDIO ── */
+.studio-nav{display:flex;gap:2px;background:var(--s2);padding:3px;border-radius:var(--rs);width:fit-content;margin-bottom:22px;flex-wrap:wrap}
+.snav{padding:6px 14px;border-radius:6px;font-size:12px;color:var(--t2);cursor:pointer;border:none;background:none;font-family:'DM Sans',sans-serif;transition:all .15s;white-space:nowrap}
+.snav.active{background:var(--surface);color:var(--text);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.snav:hover:not(.active){color:var(--text)}
+
+/* The Loop */
+.loop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.loop-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.loop-icon{font-size:20px;margin-bottom:8px}
+.loop-t{font-family:'Playfair Display',serif;font-size:15px;font-weight:500;margin-bottom:2px}
+.loop-sub{font-size:10px;color:var(--brand);font-weight:500;text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.loop-d{font-size:12px;color:var(--t2);line-height:1.55}
+
+/* Framework triangle */
+.tri-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.tri-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center;box-shadow:var(--sh)}
+.tri-icon{font-size:22px;margin-bottom:8px}
+.tri-t{font-size:14px;font-weight:500;margin-bottom:4px}
+.tri-d{font-size:12px;color:var(--t2);line-height:1.4}
+
+/* Format library */
+.fmt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fmt-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;box-shadow:var(--sh)}
+.fmt-head{font-size:13px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.fmt-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;font-size:12px;border-bottom:1px solid var(--s2)}
+.fmt-row:last-child{border-bottom:none}
+.fmt-name{color:var(--text)}
+.fmt-tag{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.04em}
+
+/* Sells grid */
+.sells-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sells-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.sells-num{font-family:'Playfair Display',serif;font-size:28px;color:var(--brand);margin-bottom:4px;line-height:1}
+.sells-t{font-size:14px;font-weight:500;margin-bottom:6px}
+.sells-d{font-size:12px;color:var(--t2);line-height:1.55}
+
+/* Generate */
+.gen-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
+.gen-title{font-size:13px;font-weight:500;margin-bottom:10px}
+.gen-out{background:var(--s2);border-radius:var(--rs);padding:14px;font-size:13px;line-height:1.6;min-height:80px;margin-top:14px;white-space:pre-wrap}
+.framework-preview{background:var(--brand-soft);border-left:3px solid var(--brand);border-radius:var(--rs);padding:10px 14px;margin-bottom:14px;font-size:12px;line-height:1.55;color:var(--t2)}
+.framework-preview strong{color:var(--text);font-weight:500}
+
+/* ── GROWTH PATH ── */
+.growth-tabs{display:flex;gap:2px;background:var(--s2);padding:3px;border-radius:var(--rs);width:fit-content;margin-bottom:22px}
+.gtab{padding:6px 14px;border-radius:6px;font-size:13px;color:var(--t2);cursor:pointer;border:none;background:none;font-family:'DM Sans',sans-serif;transition:all .15s}
+.gtab.active{background:var(--surface);color:var(--text);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.milestone{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:12px;box-shadow:var(--sh)}
+.ms-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ms-meta{display:flex;align-items:center;gap:10px}
+.ms-num{font-family:'Playfair Display',serif;font-size:22px;color:var(--brand);font-weight:400;line-height:1}
+.ms-t{font-size:15px;font-weight:500}
+.ms-sub{font-size:12px;color:var(--t2);margin-bottom:12px;line-height:1.5}
+.ms-actions{display:flex;flex-direction:column;gap:6px}
+.ms-action{display:flex;gap:9px;align-items:flex-start;padding:7px 10px;background:var(--s2);border-radius:var(--rx);font-size:13px;cursor:pointer;transition:background .15s;line-height:1.45}
+.ms-action:hover{background:var(--s3)}
+.ms-action.done{opacity:.55;text-decoration:line-through}
+.ms-action input{margin-top:3px;accent-color:var(--brand);flex-shrink:0}
+.ms-progress{font-size:11px;color:var(--t3);font-weight:500}
+
+/* ── VAULT ── */
+.vault-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.vi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.vi-icon{font-size:22px;margin-bottom:8px}
+.vi-t{font-size:14px;font-weight:500;margin-bottom:3px}
+.vi-m{font-size:11px;color:var(--t3);margin-bottom:8px;line-height:1.45}
+.vi-url{font-size:10px;color:var(--t3);word-break:break-all;line-height:1.35;margin-bottom:10px;min-height:14px}
+.vi-acts{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ── DASHBOARD ── */
+.dash-greeting{font-family:'Playfair Display',serif;font-size:28px;font-weight:400;letter-spacing:-.01em;margin-bottom:4px}
+.dash-sub{font-size:14px;color:var(--t2);line-height:1.55;margin-bottom:22px;max-width:540px}
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.dash-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.ds-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);font-weight:500;margin-bottom:8px}
+.ds-value{font-family:'Playfair Display',serif;font-size:24px;font-weight:400;line-height:1.05}
+.ds-value small{font-size:13px;color:var(--t3);font-family:'DM Sans',sans-serif;font-weight:300;margin-left:3px}
+.ds-meta{font-size:11px;color:var(--t2);margin-top:6px}
+.dash-cta{display:flex;align-items:center;gap:10px;background:var(--brand-soft);border:1px solid var(--brand-mid);border-radius:var(--r);padding:14px 18px}
+.dash-cta-t{font-size:13px;font-weight:500;color:#7A4319}
+.dash-cta-d{font-size:12px;color:var(--t2);margin-top:2px}
+
+/* misc */
+.tag{font-size:10px;padding:2px 8px;border-radius:99px;font-weight:500;text-transform:uppercase;letter-spacing:.03em;background:var(--brand-soft);color:#7A4319}
+</style>
+</head>
+<body>
+
+<!-- ── ONBOARDING OVERLAY ── -->
+<div class="onb" id="onb">
+  <div class="onb-card">
+    <!-- Step 1: name -->
+    <div class="onb-step active" id="onb-1">
+      <div class="onb-eyebrow">Welcome to Creator Studio</div>
+      <div class="onb-title">Let's start with you.</div>
+      <div class="onb-sub">This is the working hub for your creator practice. Before we open it up — who's building?</div>
+      <div class="field">
+        <div class="field-label">Your name (or handle)</div>
+        <input class="field-input" id="onb-name" placeholder="e.g. Sarah Chen, or @sarahchen" onkeydown="if(event.key==='Enter')onbNext(2)"/>
+      </div>
+      <div class="onb-actions">
+        <span></span>
+        <button class="btn btn-b" onclick="onbNext(2)">Next →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: platform -->
+    <div class="onb-step" id="onb-2">
+      <div class="onb-eyebrow">Step 2 of 3</div>
+      <div class="onb-title">Pick your platform.</div>
+      <div class="onb-sub">Where are you growing? You can switch later — but the work compounds when you commit to one. Spreading thin across five is what kept you stuck.</div>
+      <div class="plat-grid" id="onb-platforms"></div>
+      <div class="onb-actions">
+        <button class="onb-back" onclick="onbNext(1)">← Back</button>
+        <button class="btn btn-b" onclick="onbNext(3)" id="onb-2-next" disabled>Next →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: confirm -->
+    <div class="onb-step" id="onb-3">
+      <div class="onb-eyebrow">Last step</div>
+      <div class="onb-title">Ready to build?</div>
+      <div class="onb-sub">You'll start at the Foundation — the five things every creator needs locked before content starts working. Then the Studio. Then the Growth Path.</div>
+      <div class="onb-quote" id="onb-quote">Conviction is the only content strategy that can't be copied.</div>
+      <div class="onb-actions" style="margin-top:22px">
+        <button class="onb-back" onclick="onbNext(2)">← Back</button>
+        <button class="btn btn-b" onclick="onbFinish()">Open Studio →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MAIN APP ── -->
+<div class="app" id="app" style="display:none">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-head">
+      <div class="logo"><div class="logo-dot"></div>Creator Studio</div>
+      <div class="user-badge">
+        <div class="user-name" id="user-name-badge">Creator</div>
+        <div class="user-platform">
+          <span id="user-platform-badge">Instagram</span>
+          <span class="switch-link" onclick="openPlatformSwitch()">Switch</span>
+        </div>
+      </div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-label">Build</div>
+      <button class="ni active" id="ni-dash" onclick="nav('dash')"><span class="ni-emoji">🏠</span>Home</button>
+      <button class="ni" id="ni-foundation" onclick="nav('foundation')"><span class="ni-emoji">🪷</span>Foundation<span class="pct" id="pct-foundation">0%</span></button>
+    </div>
+    <div class="sb-section">
+      <div class="sb-label">Studio</div>
+      <button class="ni" id="ni-studio" onclick="nav('studio')"><span class="ni-emoji">🎬</span>Content Studio</button>
+    </div>
+    <div class="sb-section">
+      <div class="sb-label">Grow</div>
+      <button class="ni" id="ni-growth" onclick="nav('growth')"><span class="ni-emoji">📈</span>Growth Path<span class="pct" id="pct-growth">0%</span></button>
+    </div>
+    <div class="sb-section">
+      <div class="sb-label">Resources</div>
+      <button class="ni" id="ni-vault" onclick="nav('vault')"><span class="ni-emoji">🗂️</span>Vault</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div class="crumb" id="crumb">Creator Studio › <b>Home</b></div>
+      <div class="tb-r">
+        <button class="btn btn-g btn-sm" onclick="exportState()">↗ Export</button>
+        <button class="btn btn-b btn-sm" onclick="nav('studio');studioNav('gen')">✦ Generate</button>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- ── HOME / DASHBOARD ── -->
+      <div class="view active" id="view-dash">
+        <div class="dash-greeting" id="dash-greeting">Hi there.</div>
+        <div class="dash-sub" id="dash-sub">Your creator practice in one place. Foundation → Studio → Growth. The order matters.</div>
+
+        <div class="dash-grid">
+          <div class="dash-stat"><div class="ds-label">Platform</div><div class="ds-value" id="dash-platform"><small>—</small></div><div class="ds-meta" id="dash-platform-meta">Pick one and commit</div></div>
+          <div class="dash-stat"><div class="ds-label">Foundation</div><div class="ds-value" id="dash-foundation-pct">0<small>/5</small></div><div class="ds-meta">Fields complete</div></div>
+          <div class="dash-stat"><div class="ds-label">Framework</div><div class="ds-value" id="dash-framework-state"><small>Not saved</small></div><div class="ds-meta">Audience + Format + Cadence</div></div>
+          <div class="dash-stat"><div class="ds-label">Growth</div><div class="ds-value" id="dash-growth-pct">0<small>%</small></div><div class="ds-meta" id="dash-growth-meta">No milestones complete</div></div>
+        </div>
+
+        <div class="callout">
+          <strong>Where to start</strong>
+          <span id="dash-next-step">Open Foundation and answer the five questions. Without it, every other module is generic — with it, every output reads like you.</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="card" style="margin-bottom:0">
+            <div class="ch"><div class="ct">The path</div></div>
+            <div style="font-size:13px;color:var(--t2);line-height:1.65">
+              <div style="margin-bottom:8px"><strong style="color:var(--text)">1. Foundation</strong> — five questions about who you are.</div>
+              <div style="margin-bottom:8px"><strong style="color:var(--text)">2. Studio</strong> — audience, formats, the framework that drives the Generate tab.</div>
+              <div><strong style="color:var(--text)">3. Growth Path</strong> — milestones from your first 100 to your first $10k.</div>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <div class="ch"><div class="ct">Today's nudge</div><span class="tag">Active</span></div>
+            <div id="dash-nudge" style="font-size:13px;color:var(--t2);line-height:1.6"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── FOUNDATION ── -->
+      <div class="view" id="view-foundation">
+        <div class="eyebrow">Step 1 of 3 · Foundation</div>
+        <div class="pg-title">Who You Are</div>
+        <div class="pg-sub">Five questions. They are not a content brief — they are the answers everything else in the studio compounds on. Vague answers will produce vague content. Be specific.</div>
+
+        <div class="card">
+          <div class="worksheet" id="foundation-fields">
+            <div class="fg" data-fd="niche">
+              <div class="fl">1. Your niche</div>
+              <div class="fh">The lane you've claimed (or are claiming). Specific enough that someone could finish the sentence "she's the one who talks about ___."</div>
+              <input class="field-input" id="fd-niche" placeholder="e.g. Career transitions for late-stage corporate women"/>
+            </div>
+            <div class="fg" data-fd="pov">
+              <div class="fl">2. Your point of view</div>
+              <div class="fh">The spicy take you'd defend on the internet. Without this, you're a content account. With it, you're a creator.</div>
+              <textarea class="field-input" id="fd-pov" placeholder="e.g. Most 'career advice' is written for people who have already made it. I write for the woman in week three of considering the leap."></textarea>
+            </div>
+            <div class="fg" data-fd="voice">
+              <div class="fl">3. Your voice</div>
+              <div class="fh">How you sound. Pick all that apply, but be honest — not aspirational.</div>
+              <div class="fopts" id="fd-voice-opts">
+                <button class="opt" onclick="this.classList.toggle('sel');saveFoundation()">Direct & confident</button>
+                <button class="opt" onclick="this.classList.toggle('sel');saveFoundation()">Warm & encouraging</button>
+                <button class="opt" onclick="this.classList.toggle('sel');saveFoundation()">Editorial & elevated</button>
+                <button class="opt" onclick="this.classList.toggle('sel');saveFoundation()">Conversational & real</button>
+                <button class="opt" onclick="this.classList.toggle('sel');saveFoundation()">Educational & expert</button>
+                <button class="opt" onclick="this.classList.toggle('sel');saveFoundation()">Witty & sharp</button>
+                <button class="opt" onclick="this.classList.toggle('sel');saveFoundation()">Vulnerable & honest</button>
+                <button class="opt" onclick="this.classList.toggle('sel');saveFoundation()">Minimal & refined</button>
+              </div>
+            </div>
+            <div class="fg" data-fd="not">
+              <div class="fl">4. What you are NOT</div>
+              <div class="fh">Defining yourself by negation. The roles you refuse, the topics you skip, the audience you're not for. This sharpens everything.</div>
+              <textarea class="field-input" id="fd-not" placeholder="e.g. I'm not a #girlboss. I'm not for women who think the answer is 'lean in harder.' I don't post quotes over sunsets."></textarea>
+            </div>
+            <div class="fg" data-fd="why">
+              <div class="fl">5. Why you</div>
+              <div class="fh">The personal reason this matters. The story behind the work. The thing that makes you the only person who could build this.</div>
+              <textarea class="field-input" id="fd-why" placeholder="e.g. I left a $400k job at 38 with no plan and rebuilt. I write the playbook I needed when I was crying in my car in the parking garage."></textarea>
+            </div>
+          </div>
+          <div class="save-r">
+            <span class="save-note" id="fd-saved-note"></span>
+            <button class="btn btn-b btn-sm" onclick="saveFoundation(true)">Save Foundation</button>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top:14px">
+          <strong>What this unlocks</strong>
+          When you open the Generate tab, every hook, caption, and post is constrained by these five answers. The clearer they are, the more your content sounds like you — not the average creator on your platform.
+        </div>
+      </div>
+
+      <!-- ── CONTENT STUDIO ── -->
+      <div class="view" id="view-studio">
+        <div class="eyebrow">Step 2 of 3 · Studio</div>
+        <div class="pg-title">Content Studio</div>
+        <div class="pg-sub">Content that sells without selling. Your framework on the left, your audience in the middle, the generator on the right.</div>
+
+        <div class="studio-nav">
+          <button class="snav active" id="snav-audience" onclick="studioNav('audience')">Audience</button>
+          <button class="snav" id="snav-loop" onclick="studioNav('loop')">The Loop</button>
+          <button class="snav" id="snav-framework" onclick="studioNav('framework')">Framework</button>
+          <button class="snav" id="snav-formats" onclick="studioNav('formats')">Formats</button>
+          <button class="snav" id="snav-mix" onclick="studioNav('mix')">Format Mix</button>
+          <button class="snav" id="snav-sells" onclick="studioNav('sells')">Content That Sells</button>
+          <button class="snav" id="snav-gen" onclick="studioNav('gen')">✦ Generate</button>
+        </div>
+
+        <!-- AUDIENCE -->
+        <div id="s-audience" class="studio-tab">
+          <div class="pg-title" style="font-size:18px;margin-bottom:6px">Who you're talking to</div>
+          <div class="pg-sub">"Everyone" is not an audience. The more specific the person, the more magnetic the message.</div>
+          <div class="card">
+            <div class="worksheet" id="audience-fields">
+              <div class="fg" data-aud="name">
+                <div class="fl">Give your ideal audience member a name</div>
+                <div class="fh">Make them real. This is your north star.</div>
+                <input class="field-input" id="aud-name" placeholder="e.g. Maya — 36, mid-career marketer questioning the climb"/>
+              </div>
+              <div class="fg" data-aud="life">
+                <div class="fl">Describe their daily life and biggest frustration</div>
+                <div class="fh">Be specific — what keeps them open in a tab they refuse to close?</div>
+                <textarea class="field-input" id="aud-life" placeholder=""></textarea>
+              </div>
+              <div class="fg" data-aud="tried">
+                <div class="fl">What have they already tried that didn't work?</div>
+                <div class="fh">Understanding failed solutions makes your point of view more compelling.</div>
+                <textarea class="field-input" id="aud-tried" placeholder=""></textarea>
+              </div>
+              <div class="fg" data-aud="outcome">
+                <div class="fl">The single outcome they want most</div>
+                <div class="fh">One sentence — the state they're paying with their attention for.</div>
+                <input class="field-input" id="aud-outcome" placeholder=""/>
+              </div>
+            </div>
+            <div class="save-r">
+              <span class="save-note" id="aud-saved-note"></span>
+              <button class="btn btn-b btn-sm" onclick="saveAudience()">Save Audience</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LOOP -->
+        <div id="s-loop" class="studio-tab" style="display:none">
+          <div class="pg-title" style="font-size:18px;margin-bottom:6px">Build the loop</div>
+          <div class="pg-sub">Three content states that mirror exactly where your audience lives — and pull them through.</div>
+          <div class="loop-grid">
+            <div class="loop-card">
+              <div class="loop-icon">🔍</div>
+              <div class="loop-t">The Problem</div>
+              <div class="loop-sub">Feel seen</div>
+              <div class="loop-d">Content that names the frustration they feel but haven't articulated. This is where they stop scrolling.</div>
+            </div>
+            <div class="loop-card">
+              <div class="loop-icon">🧭</div>
+              <div class="loop-t">The Journey</div>
+              <div class="loop-sub">Trust + expectation</div>
+              <div class="loop-d">Content that shows the path forward and signals you know the way. This is where they start following.</div>
+            </div>
+            <div class="loop-card">
+              <div class="loop-icon">✨</div>
+              <div class="loop-t">The Aspiration</div>
+              <div class="loop-sub">Hope from a solution</div>
+              <div class="loop-d">Content that paints the life on the other side. This is where they become buyers — they can see themselves in the outcome.</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ct" style="margin-bottom:10px">Map your content to the loop</div>
+            <div class="worksheet">
+              <div class="fg"><div class="fl">Write a Problem post idea</div><input class="field-input" id="loop-problem" placeholder="e.g. 'You've reorganized your time three times and you're still drowning. Here's why.'"/></div>
+              <div class="fg"><div class="fl">Write a Journey post idea</div><input class="field-input" id="loop-journey" placeholder="e.g. 'The first 4 hours of my week — and why they save the other 44.'"/></div>
+              <div class="fg"><div class="fl">Write an Aspiration post idea</div><input class="field-input" id="loop-aspiration" placeholder="e.g. 'A Monday where you don't open your laptop until 10. Yes, even with a job.'"/></div>
+            </div>
+            <div class="save-r"><button class="btn btn-b btn-sm" onclick="generateLoop()">✦ Generate posts from these ideas</button></div>
+            <div class="gen-out" id="loop-out" style="display:none"></div>
+          </div>
+        </div>
+
+        <!-- FRAMEWORK -->
+        <div id="s-framework" class="studio-tab" style="display:none">
+          <div class="pg-title" style="font-size:18px;margin-bottom:6px">Content Framework</div>
+          <div class="pg-sub">Calendars are downstream. Your framework is three things, in order: <strong>Audience + Format + Cadence</strong>. Lock these and the Generate tab feeds off them.</div>
+          <div class="tri-grid">
+            <div class="tri-card"><div class="tri-icon">👥</div><div class="tri-t">Audience</div><div class="tri-d">Who you're talking to and the loop they live in</div></div>
+            <div class="tri-card"><div class="tri-icon">🎬</div><div class="tri-t">Format</div><div class="tri-d">How you naturally communicate + content types that fit your platform</div></div>
+            <div class="tri-card"><div class="tri-icon">🔁</div><div class="tri-t">Cadence</div><div class="tri-d">How often you publish — at the rhythm you can actually keep</div></div>
+          </div>
+          <div class="card">
+            <div class="ct" style="margin-bottom:12px">Build Your Framework</div>
+            <div class="worksheet" id="framework-fields">
+              <div class="fg" data-fw="formats">
+                <div class="fl">How do you communicate most naturally?</div>
+                <div class="fh">This determines your best formats. Pick all that genuinely apply.</div>
+                <div class="fopts">
+                  <button class="opt" onclick="this.classList.toggle('sel')">On camera / video</button>
+                  <button class="opt" onclick="this.classList.toggle('sel')">Writing / captions</button>
+                  <button class="opt" onclick="this.classList.toggle('sel')">Visual / aesthetic</button>
+                  <button class="opt" onclick="this.classList.toggle('sel')">Teaching / education</button>
+                  <button class="opt" onclick="this.classList.toggle('sel')">Behind the scenes</button>
+                  <button class="opt" onclick="this.classList.toggle('sel')">Storytelling</button>
+                </div>
+              </div>
+              <div class="fg" data-fw="cadence">
+                <div class="fl">How often will you publish?</div>
+                <div class="fh">Pick the rhythm you can actually keep. Consistency beats volume.</div>
+                <div class="fopts" id="fw-cadence-opts"></div>
+              </div>
+              <div class="fg" data-fw="goal">
+                <div class="fl">What's your content goal right now?</div>
+                <div class="fopts">
+                  <button class="opt" onclick="this.classList.toggle('sel')">Grow audience</button>
+                  <button class="opt" onclick="this.classList.toggle('sel')">Build authority</button>
+                  <button class="opt" onclick="this.classList.toggle('sel')">Drive offers / monetize</button>
+                  <button class="opt" onclick="this.classList.toggle('sel')">Nurture existing audience</button>
+                </div>
+              </div>
+            </div>
+            <div class="save-r">
+              <span class="save-note" id="fw-saved-note"></span>
+              <button class="btn btn-b btn-sm" onclick="saveFramework()">Save Framework</button>
+            </div>
+          </div>
+          <div class="callout" style="margin-top:14px">
+            <strong>End Goal</strong>
+            Your saved framework auto-feeds the <span style="cursor:pointer;text-decoration:underline" onclick="studioNav('gen')">✦ Generate</span> tab. Every content idea, hook, and post uses your audience, your formats, your cadence, and your foundation.
+          </div>
+        </div>
+
+        <!-- FORMATS -->
+        <div id="s-formats" class="studio-tab" style="display:none">
+          <div class="pg-title" style="font-size:18px;margin-bottom:6px" id="formats-title">Formats</div>
+          <div class="pg-sub">You don't need every format. You need one from each category that matches how you naturally communicate.</div>
+          <div class="fmt-grid" id="formats-grid"></div>
+          <div class="callout" style="margin-top:14px">
+            <strong>The rule for formats</strong>
+            Pick formats that match how you naturally communicate, first. If you hate being on camera, a talking-head video will always feel forced — and the audience will feel it. If you're a writer, lead with carousels or threads. If you're visual, lead with aesthetic Reels. Your best format is almost always the one that feels most like you.
+          </div>
+        </div>
+
+        <!-- FORMAT MIX -->
+        <div id="s-mix" class="studio-tab" style="display:none">
+          <div class="pg-title" style="font-size:18px;margin-bottom:6px" id="mix-title">Format Mix</div>
+          <div class="pg-sub">A weekly mix specific to your platform. One reach, one retention, one conversion — rotating through the week.</div>
+          <div class="card">
+            <div class="ct" style="margin-bottom:12px">The mix that works on <span id="mix-platform-label">your platform</span></div>
+            <table style="width:100%;border-collapse:collapse;font-size:12px" id="mix-table">
+              <tr style="border-bottom:1px solid var(--border)">
+                <th style="text-align:left;padding:6px 4px;color:var(--t3);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.05em">Day</th>
+                <th style="text-align:left;padding:6px 4px;color:var(--t3);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.05em">Format</th>
+                <th style="text-align:left;padding:6px 4px;color:var(--t3);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.05em">Purpose</th>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- CONTENT THAT SELLS -->
+        <div id="s-sells" class="studio-tab" style="display:none">
+          <div class="pg-title" style="font-size:18px;margin-bottom:6px">Content That Sells, Without Selling</div>
+          <div class="pg-sub">Three types of content that create trust and desire before you ever make an offer.</div>
+          <div class="sells-grid" style="margin-bottom:18px">
+            <div class="sells-card"><div class="sells-num">1.</div><div class="sells-t">Belief</div><div class="sells-d">Illustrating the worldview, addressing the problem. This is the foundation of trust.</div></div>
+            <div class="sells-card"><div class="sells-num">2.</div><div class="sells-t">Proof</div><div class="sells-d">Process over outcome. Specific results over generic claims. Show the work, not just the transformation.</div></div>
+            <div class="sells-card"><div class="sells-num">3.</div><div class="sells-t">Opportunity</div><div class="sells-d">The curiosity loop. Invite, don't boss. The CTA is an invitation, not a command.</div></div>
+          </div>
+          <div class="card">
+            <div class="ct" style="margin-bottom:12px">Plan your next Belief, Proof, and Opportunity posts</div>
+            <div class="worksheet">
+              <div class="fg"><div class="fl">Belief post idea</div><div class="fh">What worldview will you address?</div><textarea class="field-input" id="sells-belief" placeholder=""></textarea></div>
+              <div class="fg"><div class="fl">Proof post idea</div><div class="fh">What process or specific result can you show?</div><textarea class="field-input" id="sells-proof" placeholder=""></textarea></div>
+              <div class="fg"><div class="fl">Opportunity post idea</div><div class="fh">How will you invite them in?</div><textarea class="field-input" id="sells-opp" placeholder=""></textarea></div>
+            </div>
+            <div class="save-r"><button class="btn btn-b btn-sm" onclick="generateSells()">✦ Generate these 3 posts</button></div>
+            <div class="gen-out" id="sells-out" style="display:none"></div>
+          </div>
+        </div>
+
+        <!-- GENERATE -->
+        <div id="s-gen" class="studio-tab" style="display:none">
+          <div class="pg-title" style="font-size:18px;margin-bottom:6px">✦ Content Idea Generator</div>
+          <div class="pg-sub">Pulls directly from your Foundation + Audience + Framework — and the platform you're building on. Update the inputs anytime and this regenerates against the new constraints.</div>
+          <div class="framework-preview" id="gen-preview"></div>
+          <div class="gen-section">
+            <div class="gen-title">What do you want to create?</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px" id="gen-types"></div>
+            <div class="fg"><div class="fl">Topic or angle</div><input class="field-input" id="gen-topic" placeholder="e.g. The first time I quit something to protect my brand" onkeydown="if(event.key==='Enter')runGenerate()"/></div>
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <button class="btn btn-b" onclick="runGenerate()">✦ Generate</button>
+              <button class="btn btn-g btn-sm" onclick="clearGen()">Clear</button>
+            </div>
+            <div class="gen-out" id="gen-out" style="display:none"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── GROWTH PATH ── -->
+      <div class="view" id="view-growth">
+        <div class="eyebrow">Step 3 of 3 · Grow</div>
+        <div class="pg-title">Growth Path</div>
+        <div class="pg-sub">Milestones that compound. Audience first — because revenue follows trust. Each step has platform-specific actions, not generic advice.</div>
+        <div class="growth-tabs">
+          <button class="gtab active" id="gtab-audience" onclick="growthTab('audience')">Audience</button>
+          <button class="gtab" id="gtab-revenue" onclick="growthTab('revenue')">Revenue</button>
+        </div>
+        <div id="growth-list"></div>
+      </div>
+
+      <!-- ── VAULT ── -->
+      <div class="view" id="view-vault">
+        <div class="pg-title">Resource Vault</div>
+        <div class="pg-sub">Drop links to anything you're already working with — your headshots, your inspiration board, your hook bank, your tools list. Saved in your browser.</div>
+        <div class="vault-grid" id="vault-grid"></div>
+        <div style="margin-top:14px;display:flex;gap:8px;align-items:center">
+          <button class="btn btn-p btn-sm" onclick="addVault()">+ Add Asset</button>
+          <span style="font-size:12px;color:var(--t3)">Anything with a link works — Drive, Loom, Notion, Canva, Substack, anywhere.</span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// CREATOR STUDIO — single-file app, localStorage-backed
+// ══════════════════════════════════════════════════════════
+
+// ─── STORAGE ───
+const LS = {
+  get(k, f){ try{ const v = localStorage.getItem('creator:'+k); return v?JSON.parse(v):f; } catch(e){ return f; } },
+  set(k, v){ try{ localStorage.setItem('creator:'+k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem('creator:'+k); }catch(e){} },
+};
+
+// ─── PLATFORM DATA ───
+const PLATFORMS = {
+  instagram: {
+    name:'Instagram', emoji:'📷',
+    desc:'Reels · Carousels · Stories',
+    cadence:['Daily','5x / week','3x / week','2x / week','Weekly'],
+    formats:{
+      reach: {label:'🚀 Reach',     items:['Short Reel (15–30s)','Trend audio Reel','Collab post','Reel duet / remix']},
+      retention:{label:'🔗 Retention', items:['Carousel post (7–10 slides)','Story series','Saved-worthy infographic','Behind-the-scenes Reel']},
+      conversion:{label:'💰 Conversion',items:['Pinned intro Reel','Testimonial Reel','Bio CTA','Story link sticker']},
+    },
+    mix:[
+      ['Monday',    'Reel',           'Find new people'],
+      ['Wednesday', 'Carousel',       'Build authority'],
+      ['Friday',    'Reel',           'End-of-week push'],
+      ['Daily',     'Stories',        'Stay top of mind'],
+    ],
+    genTypes:['Reel hook','Reel script (15s)','Reel script (30s)','Carousel script (7 slides)','Story sequence','Caption (under 150 words)','30-day idea bank','Content hooks (10x)'],
+  },
+  tiktok: {
+    name:'TikTok', emoji:'🎵',
+    desc:'Short video · Stitches · Lives',
+    cadence:['Multiple daily','Daily','5x / week','3x / week','2x / week'],
+    formats:{
+      reach:{label:'🚀 Reach',     items:['Short video (15–60s)','Trend audio video','Hot take','Stitch / Duet']},
+      retention:{label:'🔗 Retention', items:['Educational series','Behind the scenes','Response video','Story-time monologue']},
+      conversion:{label:'💰 Conversion',items:['Bio link callout','Testimonial UGC','Direct CTA video','Pinned video']},
+    },
+    mix:[
+      ['Monday',     'Short video',          'Find new people'],
+      ['Wed/Fri',    'Educational series',   'Build authority'],
+      ['Weekend',    'Trend audio video',    'Algorithm push'],
+      ['As needed',  'Response video',       'Engage community'],
+    ],
+    genTypes:['TikTok hook (3 versions)','TikTok script (30s)','TikTok script (60s)','Stitch idea','Content hooks (10x)','30-day idea bank','Story-time structure','Trend angle'],
+  },
+  youtube: {
+    name:'YouTube', emoji:'🎬',
+    desc:'Long-form · Shorts · Community',
+    cadence:['Daily','3x / week','Weekly','Bi-weekly'],
+    formats:{
+      reach:{label:'🚀 Reach',     items:['YouTube Short (under 60s)','How-to title video','Listicle long-form','Trend response']},
+      retention:{label:'🔗 Retention', items:['Long-form deep dive (8–15 min)','Tutorial series','Vlog episode','Interview / podcast']},
+      conversion:{label:'💰 Conversion',items:['Pinned comment CTA','End-screen offer','Channel trailer','Community post']},
+    },
+    mix:[
+      ['Sunday',     'Long-form upload',     'Anchor the week'],
+      ['Tue/Thu',    'Shorts (2–3)',         'Discovery'],
+      ['Weekly',     'Community post',       'Stay top of mind'],
+    ],
+    genTypes:['YouTube title (5 versions)','YouTube hook (first 15s)','Short script (60s)','Long-form outline (10 min)','Description + chapters','Community post','30-day idea bank','Thumbnail concepts'],
+  },
+  x: {
+    name:'X / Threads', emoji:'🐦',
+    desc:'Text-first · Threads · Replies',
+    cadence:['Multiple daily','Daily','5x / week','3x / week'],
+    formats:{
+      reach:{label:'🚀 Reach',     items:['Single banger tweet','Hot take','Numbered list tweet','Reply to bigger account']},
+      retention:{label:'🔗 Retention', items:['Long thread (10+ posts)','Quote-tweet commentary','Build-in-public update','Daily essay']},
+      conversion:{label:'💰 Conversion',items:['Pinned tweet','Bio link','DM strategy','Newsletter CTA']},
+    },
+    mix:[
+      ['Daily',     'Single banger tweets (3–5)',  'Distribution'],
+      ['Weekly',    'Long thread (10+ posts)',     'Authority'],
+      ['Daily',     'Replies to bigger accounts',  'Find new audience'],
+    ],
+    genTypes:['Banger tweet (5x)','Thread (10 posts)','Quote-tweet hook','Bio rewrite','Pinned tweet','Reply hooks (5x)','30-day idea bank','Hot takes (10x)'],
+  },
+  linkedin: {
+    name:'LinkedIn', emoji:'💼',
+    desc:'Posts · Carousels · Articles',
+    cadence:['Daily','5x / week','3x / week','2x / week'],
+    formats:{
+      reach:{label:'🚀 Reach',     items:['Polarizing one-liner','Personal-story hook','Carousel PDF','Industry hot take']},
+      retention:{label:'🔗 Retention', items:['Long-form post (1200+ chars)','Document carousel','Personal story arc','Educational mini-essay']},
+      conversion:{label:'💰 Conversion',items:['Newsletter subscribe CTA','DM offer','Pinned post','Featured section']},
+    },
+    mix:[
+      ['Tuesday',    'Long-form post',          'Authority'],
+      ['Thursday',   'Carousel PDF',            'Saves & reach'],
+      ['Daily',      'Short engagement post',   'Algorithm + comments'],
+    ],
+    genTypes:['LinkedIn post (long-form)','LinkedIn hook (5x)','Carousel PDF outline','Newsletter intro','Featured section copy','Headline rewrite','30-day idea bank','Story arc post'],
+  },
+};
+
+// ─── GROWTH MILESTONES ───
+const GROWTH = {
+  audience: [
+    { id:'a-100',   title:'First 100 followers',   sub:'The hardest 100. The point at which you stop being a stranger.', actions:{
+      instagram:['Post 10 Reels in 14 days','Engage 30 min/day with accounts in your niche','Pin your 3 strongest Reels','Build out 5 Story Highlights as your portfolio','Use one cover thumbnail style consistently'],
+      tiktok:   ['Post 1 video per day for 30 days','Comment on 20 videos in your niche daily','Use 3 trending sounds per week','Pin your best 3 videos','Make your bio finish a sentence — not list traits'],
+      youtube:  ['Upload 10 Shorts in 30 days + 2 long-form','Make your channel banner + about section sharp','Comment thoughtfully on 5 bigger creators in your niche daily','Title + custom thumbnail every video','Pin your strongest video to the channel'],
+      x:        ['Post 3–5 times daily for 30 days','Reply substantively to 20 bigger accounts in your niche daily','Build a pinned thread that introduces who you are','Post one long thread per week','Follow 50 accounts in your niche thoughtfully'],
+      linkedin: ['Post 3x per week for 60 days','Comment substantively on 10 posts daily','Optimize headline + featured section','Build a pinned post that introduces you','Connect with 25 people in your niche weekly with a personal note'],
+    }},
+    { id:'a-1k',    title:'First 1,000 followers', sub:'The compounding starts here. You are no longer invisible.', actions:{
+      instagram:['Identify your top 3 Reels and make 5 variations of each','Launch a Story-poll question series 3x/week','Collab with one similarly-sized creator monthly','Add a clear bio CTA (link tree or one direct link)','Reply to every comment in the first hour'],
+      tiktok:   ['Stitch / duet 2–3 bigger creators weekly','Identify your best-performing video format and double down','Create a series with a numbered hook (Pt 1, Pt 2)','Go Live once a week','Make a content batch day for the week ahead'],
+      youtube:  ['Publish one well-researched long-form every week','Make 3–5 Shorts per week feeding the long-form','Optimize 3 older titles + thumbnails monthly','Build an email list to capture deep fans','Start an end-screen subscribe + watch-next ritual'],
+      x:        ['Identify your most-engaged tweet format and write 10 more','Build a daily morning + evening posting cadence','Quote-tweet 3 bigger accounts daily with real commentary','Pin a thread that converts profile visits to follows','Open DMs and respond personally to new followers'],
+      linkedin: ['Move to 5x/week posting','Repurpose your best post into a carousel PDF','Build a personal newsletter and link it in featured','Comment-first strategy: leave value before posting','Identify your top 3 hook structures and rotate them'],
+    }},
+    { id:'a-10k',   title:'First 10,000 followers',sub:'You have a real audience. Now is when scattershot content stops working.', actions:{
+      instagram:['Audit content monthly: top 10 vs. bottom 10, what\'s the pattern?','Develop 2–3 signature recurring formats','Run a launch sequence quarterly (free thing → paid thing)','Hire or trade for editing help — your time is the bottleneck','Build email list off Instagram'],
+      tiktok:   ['Build a content batching system (1 day → 7 videos)','Develop a signature show format','Move 5–10% of audience to a more durable platform (email/newsletter)','Run a quarterly launch','Hire or trade for editing'],
+      youtube:  ['Move to scheduled weekly publishing','Develop 2–3 series formats','Optimize older top videos with end-screens to new content','Build email list off YouTube — your most durable asset','Hire or trade for editing + thumbnails'],
+      x:        ['Write daily essays — not just tweets','Build a newsletter and migrate 5–10% of audience there','Develop 2–3 signature thread formats','Launch a paid product quarterly','Track what topics drive followers vs. likes — they differ'],
+      linkedin: ['Move to daily posting + 2 carousels/week','Develop a signature post structure','Launch a newsletter and grow it to 1k subscribers','Build a featured offer ladder','Track what posts convert to DMs — those are your money posts'],
+    }},
+    { id:'a-100k',  title:'First 100,000 followers',sub:'You have leverage. The question becomes what to do with it.', actions:{
+      instagram:['Brand deals at $5k+ minimum','Launch a flagship paid product','Build a team (editor, manager, OBM)','Develop owned media (newsletter, podcast, site) as the audience hub','Audit what 10% of content drives 80% of growth and protect that'],
+      tiktok:   ['Brand deals at $5k+ minimum','Migrate aggressively to email + a paid product','Build a team','Develop a flagship show or series','Audit your platform risk — diversify before you have to'],
+      youtube:  ['Negotiate brand integrations as a real revenue line','Launch a flagship paid product','Hire a producer + editor full-time or fractional','Build a membership or community','Audit your top 10 videos — what made them work, repeat it'],
+      x:        ['Newsletter is now the asset — push hard there','Launch flagship paid product','Build a team for content + DMs','Develop a podcast as the long-form anchor','Consider speaking + advisory as monetization'],
+      linkedin: ['Newsletter is now the asset','Launch flagship paid product (cohort, course, consulting)','Build a team','Speaking + advisory becomes meaningful revenue','Develop a podcast as the long-form anchor'],
+    }},
+  ],
+  revenue: [
+    { id:'r-1',     title:'First $1',              sub:'Any way. Prove someone will pay you for something you uniquely offer.', actions:{
+      instagram:['DM 5 audience members offering a free 30-min call in exchange for a problem they\'re trying to solve','Post one offer-tease Story per week — gauge replies','Sell a $9 mini-guide tied to your most-saved post','Add a Stan/ConvertKit link in bio for one specific small offer','Charge for a 1:1 (consult, audit, session) — start at any price'],
+      tiktok:   ['Sell a $9 mini-guide tied to your highest-saved video','Charge for 1:1 calls or audits — start at any price','DM your most-engaged commenters with a question, then a soft offer','Run a "5 spots" promo in a video','Set up a Stan/Beacons link with one clear offer'],
+      youtube:  ['Add a $9 lead magnet linked in every description','Charge for a 1:1 consult — set the link in pinned comments','Sell a one-time live workshop ($29–49) to your subscribers','Open up an early "founding member" deal for an upcoming product','Affiliate one product you genuinely use'],
+      x:        ['DM 5 of your most-engaged followers offering a free 30-min call in exchange for problems they\'re solving','Sell a $9 mini-guide tied to your most-saved thread','Charge for a 1:1 (consult, audit, session) — start at any price','Pin a tweet with a clear single offer link','Affiliate one product you genuinely use'],
+      linkedin: ['DM your top 10 engaged commenters with an offer','Sell a 60-min consult — start at $99','Run a 5-spot offer in a post','Build a "founding offer" for a small group','Add a featured section CTA to one clear offer'],
+    }},
+    { id:'r-1k',    title:'First $1,000 (in a month)',sub:'You have a thing people pay for. Now make it repeatable.', actions:{
+      instagram:['Productize your 1:1 offer with a name + price + landing page','Run a 4-post launch sequence (problem → proof → CTA → urgency)','Open booking slots in Stories weekly','Build a waitlist for next launch','Track conversion rate — DMs to discovery calls to sales'],
+      tiktok:   ['Productize the offer with a name + landing page','Run a 4-video launch sequence','Send all conversion to email — TikTok is not your CRM','Build a waitlist','Track the funnel'],
+      youtube:  ['Build a $97–$297 product (workshop, mini-course, audit)','Run a launch sequence over 2 videos + community posts','Email list does the heavy conversion — invest there','Run a quarterly launch cycle','Track funnel: subscribers → email → buyers'],
+      x:        ['Productize the offer with a clear page (Gumroad, Beehiiv, Stan)','Run a 5-day launch on the timeline','Move all conversion to email + DMs','Add to pinned tweet','Track timeline-to-revenue conversion'],
+      linkedin: ['Productize the offer with a landing page','Run a 5-day launch with daily posts','Move conversion to email + DMs','Add to featured section','Track post-to-DM-to-sale conversion'],
+    }},
+    { id:'r-10k',   title:'First $10,000 (in a month)',sub:'This is the leverage line. Stop trading hours for dollars.', actions:{
+      instagram:['Build an offer ladder (low-tier, mid, high)','Run a real cohort or group offer monthly','Build an email list and treat it as the asset','Develop a referral / affiliate mechanism','Hire admin help so you can stay in content'],
+      tiktok:   ['Build an offer ladder','Run group offers / cohorts monthly','Email list is the asset — push hard','Diversify off TikTok','Hire admin help'],
+      youtube:  ['Build an offer ladder (low / mid / high)','Run a flagship cohort or group offer','Add affiliate revenue layer','Hire help — editor, ops','Track LTV — not just first sale'],
+      x:        ['Build an offer ladder','Run a flagship cohort','Newsletter is the asset','Add affiliate revenue layer','Hire admin help'],
+      linkedin: ['Build an offer ladder','Run flagship cohort or done-with-you offer','Newsletter is the asset','Track post-to-DM-to-revenue per post','Hire admin help'],
+    }},
+    { id:'r-100k',  title:'First $100,000 (in a year)',sub:'Real business. Now the brand outlasts any single platform.', actions:{
+      instagram:['Diversify revenue: products + services + sponsorships','Treat owned media (newsletter, site) as the moat','Hire team or operating partner','Move pricing up — premium positioning > volume','Audit unit economics quarterly'],
+      tiktok:   ['Diversify revenue lines','Owned media is the moat','Hire team','Move pricing up','Audit unit economics'],
+      youtube:  ['Brand integrations as a real revenue line','Flagship paid product as anchor','Hire team','Move pricing up','Audit unit economics quarterly'],
+      x:        ['Diversify: newsletter, products, services, speaking','Owned media is the moat','Hire team','Pricing up','Audit unit economics'],
+      linkedin: ['Cohort + consulting + speaking is the typical mix','Owned media as moat','Hire team','Pricing up','Audit unit economics'],
+    }},
+  ],
+};
+
+// ─── STATE ───
+const VAULT_SEED = [
+  { id:'headshots',    icon:'📸', title:'Headshots / brand photos',     meta:'Drive or Canva folder' },
+  { id:'content',      icon:'🎞️', title:'Content folder',              meta:'Raw + edited footage, photos' },
+  { id:'inspiration',  icon:'💡', title:'Inspiration board',            meta:'Notion, Pinterest, Are.na — whatever you save to' },
+  { id:'hooks',        icon:'🪝', title:'Hook bank',                    meta:'Hooks that worked, hooks you want to remix' },
+  { id:'testimonials', icon:'⭐', title:'Testimonial bank',              meta:'Screenshots, quotes, DMs you have permission to use' },
+  { id:'tools',        icon:'🛠️', title:'Tools & gear list',            meta:'What you use to make the work — links + notes' },
+];
+
+let activeTab = 'audience';
+let activeGrowth = 'audience';
+let onbName = '';
+let onbPlatform = '';
+let busy = false;
+
+const QUOTES = [
+  'Conviction is the only content strategy that can\'t be copied.',
+  'The brands that endure are built from identity, not urgency.',
+  'Specificity is the most powerful brand move you can make.',
+  'The world doesn\'t need another creator. It needs yours — built on what you actually believe.',
+  'Consistency compounds. The work you do today, your audience finds tomorrow.',
+];
+
+// ─── INIT ───
+function init(){
+  const profile = LS.get('profile', null);
+  if(profile && profile.name && profile.platform){
+    renderApp();
+  } else {
+    renderOnboarding();
+  }
+}
+
+// ─── ONBOARDING ───
+function renderOnboarding(){
+  const grid = document.getElementById('onb-platforms');
+  grid.innerHTML = Object.entries(PLATFORMS).map(([k,p]) => `
+    <div class="plat-card" data-platform="${k}" onclick="pickPlatform('${k}')">
+      <div class="plat-emoji">${p.emoji}</div>
+      <div>
+        <div class="plat-name">${p.name}</div>
+        <div class="plat-desc">${p.desc}</div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('onb-quote').textContent = QUOTES[Math.floor(Math.random()*QUOTES.length)];
+}
+
+function pickPlatform(k){
+  onbPlatform = k;
+  document.querySelectorAll('.plat-card').forEach(c => c.classList.toggle('sel', c.dataset.platform === k));
+  document.getElementById('onb-2-next').disabled = false;
+}
+
+function onbNext(step){
+  if(step === 2){
+    const name = document.getElementById('onb-name').value.trim();
+    if(!name){ document.getElementById('onb-name').focus(); return; }
+    onbName = name;
+  }
+  document.querySelectorAll('.onb-step').forEach(s => s.classList.remove('active'));
+  document.getElementById('onb-'+step).classList.add('active');
+}
+
+function onbFinish(){
+  if(!onbName || !onbPlatform){ alert('Pick a name and a platform first.'); return; }
+  LS.set('profile', { name:onbName, platform:onbPlatform, createdAt:new Date().toISOString() });
+  document.getElementById('onb').style.display = 'none';
+  renderApp();
+}
+
+function openPlatformSwitch(){
+  if(!confirm('Switching platforms will reset the Formats / Mix / Generate tabs to that platform. Your Foundation, Audience, and saved frameworks stay. Continue?')) return;
+  document.getElementById('onb').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  onbName = LS.get('profile',{}).name || '';
+  document.getElementById('onb-name').value = onbName;
+  onbPlatform = '';
+  document.getElementById('onb-2-next').disabled = true;
+  document.querySelectorAll('.plat-card').forEach(c => c.classList.remove('sel'));
+  onbNext(2);
+}
+
+// ─── APP RENDER ───
+function renderApp(){
+  document.getElementById('onb').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  const p = LS.get('profile', {});
+  document.getElementById('user-name-badge').textContent = p.name || 'Creator';
+  document.getElementById('user-platform-badge').textContent = `${PLATFORMS[p.platform]?.emoji||''} ${PLATFORMS[p.platform]?.name || '—'}`;
+  document.getElementById('dash-greeting').textContent = greetingFor(p.name);
+
+  // Restore saved data
+  loadFoundation();
+  loadAudience();
+  loadFramework();
+
+  // Render platform-driven views
+  renderFormats();
+  renderMix();
+  renderGenTypes();
+  renderCadenceOptions();
+
+  // Dashboard stats
+  renderDashboard();
+
+  // Vault
+  renderVault();
+
+  // Growth path
+  renderGrowth();
+
+  // Sidebar progress
+  renderSidebarProgress();
+}
+
+function greetingFor(name){
+  const h = new Date().getHours();
+  const g = h<12 ? 'Good morning' : h<17 ? 'Good afternoon' : 'Good evening';
+  return `${g}, ${(name||'').split(' ')[0] || 'creator'}.`;
+}
+
+// ─── NAV ───
+function nav(id){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
+  document.getElementById('ni-'+id).classList.add('active');
+  const labels = { dash:'Home', foundation:'Foundation', studio:'Content Studio', growth:'Growth Path', vault:'Vault' };
+  document.getElementById('crumb').innerHTML = `Creator Studio › <b>${labels[id]||id}</b>`;
+  if(id==='studio') studioNav(activeTab);
+  if(id==='vault') renderVault();
+  if(id==='growth') renderGrowth();
+}
+
+function studioNav(tab){
+  activeTab = tab;
+  ['audience','loop','framework','formats','mix','sells','gen'].forEach(t => {
+    document.getElementById('s-'+t).style.display = t===tab ? 'block' : 'none';
+    document.getElementById('snav-'+t).classList.toggle('active', t===tab);
+  });
+  if(tab==='formats')   renderFormats();
+  if(tab==='mix')       renderMix();
+  if(tab==='gen')      { renderGenTypes(); renderGenPreview(); }
+  if(tab==='framework') renderCadenceOptions();
+}
+
+function growthTab(tab){
+  activeGrowth = tab;
+  document.getElementById('gtab-audience').classList.toggle('active', tab==='audience');
+  document.getElementById('gtab-revenue').classList.toggle('active', tab==='revenue');
+  renderGrowth();
+}
+
+// ─── DASHBOARD ───
+function renderDashboard(){
+  const p = LS.get('profile', {});
+  const pf = PLATFORMS[p.platform];
+  document.getElementById('dash-platform').innerHTML = `${pf?.emoji||''} <span style="font-family:'DM Sans';font-size:18px;font-weight:400">${pf?.name || '—'}</span>`;
+  document.getElementById('dash-platform-meta').textContent = pf?.desc || '';
+
+  const fd = LS.get('foundation', {});
+  const filled = ['niche','pov','voice','not','why'].filter(k => {
+    if(k==='voice') return (fd.voice||[]).length > 0;
+    return (fd[k]||'').trim().length > 0;
+  }).length;
+  document.getElementById('dash-foundation-pct').innerHTML = `${filled}<small>/5</small>`;
+
+  const fw = LS.get('framework', {});
+  const fwSaved = (fw.formats?.length || fw.cadence?.length || fw.goal?.length);
+  document.getElementById('dash-framework-state').innerHTML = fwSaved ? `<span style="font-family:'DM Sans';font-size:14px;color:var(--brand);font-weight:500">Saved</span>` : `<small>Not saved</small>`;
+
+  const milestones = LS.get('growth', {});
+  const total = (GROWTH.audience.length + GROWTH.revenue.length) * 5;
+  const done = Object.values(milestones).reduce((s,arr) => s + (arr?.length||0), 0);
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('dash-growth-pct').innerHTML = `${pct}<small>%</small>`;
+  document.getElementById('dash-growth-meta').textContent = done ? `${done} action${done!==1?'s':''} complete` : 'No milestones complete';
+
+  // Next-step callout based on what's done
+  let next = 'Open Foundation and answer the five questions. Without it, every other module is generic — with it, every output reads like you.';
+  if(filled >= 4 && !fwSaved){
+    next = 'Foundation is locked in. Open Content Studio → Framework and save your Audience + Format + Cadence.';
+  } else if(filled >= 4 && fwSaved && done === 0){
+    next = 'Framework is saved. Open Growth Path and pick your first three actions for the next 30 days.';
+  } else if(filled >= 4 && fwSaved && done > 0){
+    next = 'You\'re moving. Hit the Generator and let it produce a week of content against your saved framework.';
+  }
+  document.getElementById('dash-next-step').textContent = next;
+
+  // Nudge
+  document.getElementById('dash-nudge').textContent = QUOTES[Math.floor(Math.random()*QUOTES.length)];
+}
+
+function renderSidebarProgress(){
+  const fd = LS.get('foundation', {});
+  const filled = ['niche','pov','voice','not','why'].filter(k => {
+    if(k==='voice') return (fd.voice||[]).length > 0;
+    return (fd[k]||'').trim().length > 0;
+  }).length;
+  document.getElementById('pct-foundation').textContent = Math.round(filled/5*100) + '%';
+
+  const milestones = LS.get('growth', {});
+  const total = (GROWTH.audience.length + GROWTH.revenue.length) * 5;
+  const done = Object.values(milestones).reduce((s,arr) => s + (arr?.length||0), 0);
+  document.getElementById('pct-growth').textContent = (total ? Math.round(done/total*100) : 0) + '%';
+}
+
+// ─── FOUNDATION ───
+function loadFoundation(){
+  const fd = LS.get('foundation', { niche:'', pov:'', voice:[], not:'', why:'' });
+  document.getElementById('fd-niche').value = fd.niche || '';
+  document.getElementById('fd-pov').value   = fd.pov   || '';
+  document.getElementById('fd-not').value   = fd.not   || '';
+  document.getElementById('fd-why').value   = fd.why   || '';
+  const voice = new Set(fd.voice || []);
+  document.querySelectorAll('#fd-voice-opts .opt').forEach(b => b.classList.toggle('sel', voice.has(b.textContent.trim())));
+  if(fd.savedAt){
+    document.getElementById('fd-saved-note').textContent = `Last saved ${new Date(fd.savedAt).toLocaleString()}`;
+  }
+}
+function saveFoundation(announce){
+  const fd = {
+    niche: document.getElementById('fd-niche').value.trim(),
+    pov:   document.getElementById('fd-pov').value.trim(),
+    voice: Array.from(document.querySelectorAll('#fd-voice-opts .opt.sel')).map(b => b.textContent.trim()),
+    not:   document.getElementById('fd-not').value.trim(),
+    why:   document.getElementById('fd-why').value.trim(),
+    savedAt: new Date().toISOString(),
+  };
+  LS.set('foundation', fd);
+  if(announce){
+    document.getElementById('fd-saved-note').textContent = `Saved ${new Date().toLocaleTimeString()}`;
+  }
+  renderSidebarProgress();
+  renderDashboard();
+}
+
+// ─── AUDIENCE ───
+function loadAudience(){
+  const a = LS.get('audience', {});
+  document.getElementById('aud-name').value    = a.name    || '';
+  document.getElementById('aud-life').value    = a.life    || '';
+  document.getElementById('aud-tried').value   = a.tried   || '';
+  document.getElementById('aud-outcome').value = a.outcome || '';
+  if(a.savedAt){
+    document.getElementById('aud-saved-note').textContent = `Last saved ${new Date(a.savedAt).toLocaleString()}`;
+  }
+}
+function saveAudience(){
+  const a = {
+    name:    document.getElementById('aud-name').value.trim(),
+    life:    document.getElementById('aud-life').value.trim(),
+    tried:   document.getElementById('aud-tried').value.trim(),
+    outcome: document.getElementById('aud-outcome').value.trim(),
+    savedAt: new Date().toISOString(),
+  };
+  LS.set('audience', a);
+  document.getElementById('aud-saved-note').textContent = `Saved ${new Date().toLocaleTimeString()}`;
+}
+
+// ─── FRAMEWORK ───
+function renderCadenceOptions(){
+  const p = LS.get('profile', {});
+  const cadence = PLATFORMS[p.platform]?.cadence || [];
+  const host = document.getElementById('fw-cadence-opts');
+  if(!host) return;
+  host.innerHTML = cadence.map(c => `<button class="opt" onclick="this.classList.toggle('sel')">${c}</button>`).join('');
+  // Restore saved selections
+  const fw = LS.get('framework', {});
+  const saved = new Set(fw.cadence || []);
+  host.querySelectorAll('.opt').forEach(b => b.classList.toggle('sel', saved.has(b.textContent.trim())));
+}
+function loadFramework(){
+  const fw = LS.get('framework', {});
+  // Formats opts
+  document.querySelectorAll('#s-framework [data-fw="formats"] .opt').forEach(b => {
+    b.classList.toggle('sel', (fw.formats||[]).includes(b.textContent.trim()));
+  });
+  // Goal opts
+  document.querySelectorAll('#s-framework [data-fw="goal"] .opt').forEach(b => {
+    b.classList.toggle('sel', (fw.goal||[]).includes(b.textContent.trim()));
+  });
+  // Cadence handled in renderCadenceOptions
+  if(fw.savedAt){
+    document.getElementById('fw-saved-note').textContent = `Last saved ${new Date(fw.savedAt).toLocaleString()}`;
+  }
+}
+function saveFramework(){
+  const fw = { formats:[], cadence:[], goal:[], savedAt:new Date().toISOString() };
+  document.querySelectorAll('#s-framework .fg').forEach(group => {
+    const key = group.dataset.fw;
+    fw[key] = Array.from(group.querySelectorAll('.opt.sel')).map(b => b.textContent.trim());
+  });
+  LS.set('framework', fw);
+  document.getElementById('fw-saved-note').textContent = `Saved ${new Date().toLocaleTimeString()}`;
+  renderGenPreview();
+  renderDashboard();
+}
+
+// ─── FORMATS ───
+function renderFormats(){
+  const p = LS.get('profile', {});
+  const pf = PLATFORMS[p.platform];
+  if(!pf) return;
+  document.getElementById('formats-title').textContent = `${pf.name} Formats`;
+  const grid = document.getElementById('formats-grid');
+  grid.innerHTML = Object.values(pf.formats).map(cat => `
+    <div class="fmt-card">
+      <div class="fmt-head">${cat.label}</div>
+      ${cat.items.map(it => `<div class="fmt-row"><div class="fmt-name">${it}</div></div>`).join('')}
+    </div>
+  `).join('');
+}
+
+// ─── MIX ───
+function renderMix(){
+  const p = LS.get('profile', {});
+  const pf = PLATFORMS[p.platform];
+  if(!pf) return;
+  document.getElementById('mix-title').textContent = `${pf.name} Format Mix`;
+  document.getElementById('mix-platform-label').textContent = pf.name;
+  const table = document.getElementById('mix-table');
+  // Keep header row, replace body
+  const header = table.querySelector('tr');
+  table.innerHTML = '';
+  table.appendChild(header);
+  pf.mix.forEach(([day, fmt, purpose]) => {
+    const tr = document.createElement('tr');
+    tr.style.borderBottom = '1px solid var(--s2)';
+    tr.innerHTML = `<td style="padding:8px 4px">${day}</td><td style="padding:8px 4px;font-weight:500">${fmt}</td><td style="padding:8px 4px;color:var(--t2)">${purpose}</td>`;
+    table.appendChild(tr);
+  });
+}
+
+// ─── GENERATE ───
+function renderGenTypes(){
+  const p = LS.get('profile', {});
+  const types = PLATFORMS[p.platform]?.genTypes || [];
+  const host = document.getElementById('gen-types');
+  host.innerHTML = types.map(t => `<button class="opt" onclick="this.classList.toggle('sel')">${escapeHtml(t)}</button>`).join('');
+}
+function renderGenPreview(){
+  const p = LS.get('profile', {});
+  const fd = LS.get('foundation', {});
+  const fw = LS.get('framework', {});
+  const a  = LS.get('audience', {});
+  const pf = PLATFORMS[p.platform];
+
+  const parts = [];
+  if(pf) parts.push(`Platform: <strong>${pf.name}</strong>`);
+  if(fd.niche)         parts.push(`Niche: ${escapeHtml(fd.niche)}`);
+  if(a.name)           parts.push(`Audience: ${escapeHtml(a.name)}`);
+  if(fw.formats?.length) parts.push(`Formats: ${escapeHtml(fw.formats.join(', '))}`);
+  if(fw.cadence?.length) parts.push(`Cadence: ${escapeHtml(fw.cadence.join(', '))}`);
+  if(fw.goal?.length)    parts.push(`Goal: ${escapeHtml(fw.goal.join(', '))}`);
+
+  const host = document.getElementById('gen-preview');
+  if(!host) return;
+  if(parts.length === 0){
+    host.innerHTML = `<span style="color:var(--t3);font-style:italic">No inputs saved yet. Open Foundation, Audience, and Framework and the Generator will become brand-aware.</span>`;
+  } else {
+    host.innerHTML = `<strong>Generating against →</strong> ${parts.join(' · ')}`;
+  }
+}
+
+async function runGenerate(){
+  if(busy) return;
+  busy = true;
+  const out = document.getElementById('gen-out');
+  out.style.display = 'block';
+  out.textContent = 'Generating…';
+
+  const topic = document.getElementById('gen-topic').value.trim() || 'your latest content idea';
+  const types = Array.from(document.querySelectorAll('#gen-types .opt.sel')).map(b => b.textContent.trim());
+  const t = types.length ? types.join(' + ') : 'Reel hook';
+
+  const p = LS.get('profile', {});
+  const pf = PLATFORMS[p.platform];
+  const fd = LS.get('foundation', {});
+  const fw = LS.get('framework', {});
+  const a  = LS.get('audience', {});
+
+  const prompt = `Create ${t} for ${pf?.name||'social'} about: "${topic}".
+
+CREATOR CONTEXT:
+- Name: ${p.name||'creator'}
+- Niche: ${fd.niche||'(not set)'}
+- Point of view: ${fd.pov||'(not set)'}
+- Voice: ${(fd.voice||[]).join(', ')||'(not set)'}
+- Not: ${fd.not||'(not set)'}
+- Why: ${fd.why||'(not set)'}
+
+AUDIENCE:
+- Name: ${a.name||'(not set)'}
+- Daily life: ${a.life||'(not set)'}
+- Already tried: ${a.tried||'(not set)'}
+- Outcome they want: ${a.outcome||'(not set)'}
+
+FRAMEWORK:
+- Formats: ${(fw.formats||[]).join(', ')||'(not set)'}
+- Cadence: ${(fw.cadence||[]).join(', ')||'(not set)'}
+- Goal: ${(fw.goal||[]).join(', ')||'(not set)'}
+
+Match the voice exactly. Output should be ready to publish, not a template. Native to ${pf?.name||'the platform'}.`;
+
+  out.textContent = `(Demo) The Generator would now hit Claude with the following prompt:\n\n${prompt}\n\n— Wire your API key in production. The Brand OS template uses callClaude(); plug it in here when you're ready.`;
+  busy = false;
+}
+
+function clearGen(){
+  document.getElementById('gen-topic').value = '';
+  document.getElementById('gen-out').style.display = 'none';
+}
+
+async function generateLoop(){
+  const out = document.getElementById('loop-out');
+  out.style.display = 'block';
+  out.textContent = '(Demo) The Generator would expand the three loop ideas into full posts here.';
+}
+async function generateSells(){
+  const out = document.getElementById('sells-out');
+  out.style.display = 'block';
+  out.textContent = '(Demo) The Generator would expand Belief / Proof / Opportunity into 3 finished posts here.';
+}
+
+// ─── GROWTH PATH ───
+function renderGrowth(){
+  const p = LS.get('profile', {});
+  const list = GROWTH[activeGrowth] || [];
+  const done = LS.get('growth', {});
+  const host = document.getElementById('growth-list');
+  host.innerHTML = list.map(m => {
+    const actions = m.actions[p.platform] || [];
+    const doneIds = new Set(done[m.id] || []);
+    const completed = actions.filter((_,i) => doneIds.has(i)).length;
+    return `
+      <div class="milestone">
+        <div class="ms-head">
+          <div class="ms-meta">
+            <div class="ms-num">${activeGrowth==='audience' ? milestoneCount(m.id) : milestoneRev(m.id)}</div>
+            <div class="ms-t">${m.title}</div>
+          </div>
+          <div class="ms-progress">${completed}/${actions.length} actions</div>
+        </div>
+        <div class="ms-sub">${m.sub}</div>
+        <div class="ms-actions">
+          ${actions.map((act,i) => `
+            <label class="ms-action ${doneIds.has(i)?'done':''}">
+              <input type="checkbox" ${doneIds.has(i)?'checked':''} onchange="toggleMilestone('${m.id}', ${i})"/>
+              <span>${escapeHtml(act)}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+function milestoneCount(id){
+  return { 'a-100':'100', 'a-1k':'1K', 'a-10k':'10K', 'a-100k':'100K' }[id] || '';
+}
+function milestoneRev(id){
+  return { 'r-1':'$1', 'r-1k':'$1K', 'r-10k':'$10K', 'r-100k':'$100K' }[id] || '';
+}
+function toggleMilestone(mid, i){
+  const done = LS.get('growth', {});
+  const arr = new Set(done[mid] || []);
+  if(arr.has(i)) arr.delete(i); else arr.add(i);
+  done[mid] = Array.from(arr);
+  LS.set('growth', done);
+  renderGrowth();
+  renderSidebarProgress();
+  renderDashboard();
+}
+
+// ─── VAULT ───
+function getVault(){
+  let v = LS.get('vault', null);
+  if(!v){ v = VAULT_SEED.map(s => ({...s, url:''})); LS.set('vault', v); }
+  return v;
+}
+function renderVault(){
+  const grid = document.getElementById('vault-grid');
+  const items = getVault();
+  if(items.length === 0){
+    grid.innerHTML = `<div style="grid-column:1/-1;padding:24px;text-align:center;color:var(--t3);font-size:13px">No assets yet. Click "+ Add Asset" to drop your first link.</div>`;
+    return;
+  }
+  grid.innerHTML = items.map((it,i) => {
+    const has = !!(it.url && it.url.trim());
+    return `<div class="vi">
+      <div class="vi-icon">${it.icon||'📎'}</div>
+      <div class="vi-t">${escapeHtml(it.title)}</div>
+      <div class="vi-m">${escapeHtml(it.meta||'')}</div>
+      <div class="vi-url" style="${has?'':'font-style:italic;color:var(--t3)'}">${has?escapeHtml(it.url):'No link yet'}</div>
+      <div class="vi-acts">
+        ${has ? `<button class="btn btn-p btn-sm" onclick="openVault(${i})">Open ↗</button>` : ''}
+        <button class="btn btn-g btn-sm" onclick="editVault(${i})">${has?'Edit':'+ Add link'}</button>
+        <button class="btn btn-g btn-sm" onclick="removeVault(${i})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function openVault(i){
+  const v = getVault();
+  if(v[i]?.url) window.open(v[i].url, '_blank', 'noopener');
+}
+function editVault(i){
+  const v = getVault();
+  const cur = v[i];
+  const url = prompt(`URL for "${cur.title}"\n\n(Drive, Loom, Canva, Notion, anywhere)`, cur.url || '');
+  if(url === null) return;
+  v[i] = { ...cur, url: url.trim() };
+  LS.set('vault', v);
+  renderVault();
+}
+function removeVault(i){
+  const v = getVault();
+  if(!confirm(`Remove "${v[i].title}"?`)) return;
+  v.splice(i,1);
+  LS.set('vault', v);
+  renderVault();
+}
+function addVault(){
+  const title = prompt('Asset name?\n\ne.g. "Substack archive", "My Notion brand hub", "Press kit"');
+  if(!title) return;
+  const url = prompt(`URL for "${title.trim()}"\n\n(Optional — can add later)`, '') || '';
+  const v = getVault();
+  v.push({ id:'c-'+Date.now(), icon:'📎', title:title.trim(), meta:'Custom', url:url.trim() });
+  LS.set('vault', v);
+  renderVault();
+}
+
+// ─── EXPORT ───
+function exportState(){
+  const data = {
+    profile:    LS.get('profile',    {}),
+    foundation: LS.get('foundation', {}),
+    audience:   LS.get('audience',   {}),
+    framework:  LS.get('framework',  {}),
+    growth:     LS.get('growth',     {}),
+    vault:      LS.get('vault',      []),
+    exportedAt: new Date().toISOString(),
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `creator-studio-${(data.profile.name||'export').replace(/[^a-z0-9]+/gi,'-').toLowerCase()}.json`;
+  a.click();
+}
+
+// ─── UTIL ───
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// ─── BOOT ───
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
